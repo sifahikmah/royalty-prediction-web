@@ -1,0 +1,335 @@
+/* --- Variabel Warna --- */
+:root {
+    --purple: #8b5cf6; --green: #10b981; --orange: #f59e0b;
+    --indigo: #6366f1; --amber: #d97706; --red: #ef4444; --blue: #3b82f6;
+}
+
+/* --- Reset & Font --- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    /* font-family: "Segoe UI", Roboto, sans-serif; */
+    font-family: 'Inter', sans-serif; 
+    /* font-family: 'Outfit', sans-serif; */
+    /* font-family: 'Poppins', sans-serif; */
+    background: linear-gradient(135deg, #f4f7ff, #eef9ff);
+    color: #333; padding: 30px; line-height: 1.6;
+}
+
+.container { max-width: 1250px; margin: auto; }
+
+/* --- Style Kartu Umum --- */
+.card {
+    background: white; border-radius: 20px; padding: 35px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 25px;
+}
+
+h2 { font-size: 20px; color: #111; margin-bottom: 5px; }
+.section-desc { color: #888; font-size: 13px; margin-bottom: 20px; }
+
+/* --- Bagian Header Tiap Section --- */
+.section-header {
+    display: flex;
+    align-items: center; /* Kuncinya di sini, biar icon sejajar tengah sama blok teks */
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header-title h2 {
+    margin-bottom: 0; /* Hilangin margin biar nggak ngerusak titik tengah */
+    line-height: 1.2;
+}
+
+.header-title .section-desc {
+    margin-bottom: 0; /* Pastikan deskripsi juga nggak punya margin sisa */
+    font-size: 13px;
+    color: #888;
+}
+
+/* Kotak icon kecil samping judul */
+.header-icon-box {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.header-icon-box img {
+    width: 20px; height: 20px; display: block; 
+    filter: brightness(0) invert(1); /* Ubah icon hitam jadi putih */
+}
+.header-icon-box.purple { background: var(--purple); }
+.header-icon-box.orange { background: var(--orange); }
+.header-icon-box.blue { background: var(--blue); }
+
+/* --- Header Modern dengan Garis Gradasi --- */
+.header {
+    background: white;
+    padding: 40px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+    margin-bottom: 30px;
+    position: relative; /* Penting untuk garis gradasi */
+    overflow: hidden;
+
+}
+
+/* Garis Gradasi di Bagian Bawah */
+.header::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px; /* Ketebalan garis */
+    /* Gradasi yang nyambung sama tombol & workflow kamu */
+    background: linear-gradient(90deg, #7c3aed, #06b6d4, #7c3aed); 
+    background-size: 200% auto;
+    animation: gradientMove 5s linear infinite; 
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.logo {
+    width: 75px;
+    height: 70px;
+    filter: drop-shadow(0 4px 8px rgba(124, 58, 237, 0.2)); /* Shadow ungu tipis di logo */
+}
+
+.header-text h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1a1a1a;
+    letter-spacing: -0.5px;
+    margin-bottom: 2px;
+}
+
+.header-text p {
+    color: #777;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* --- Grid Layout Input & Hasil (Seimbang) --- */
+.main-content {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 25px;
+    align-items: stretch; margin-bottom: 25px;
+}
+
+/* --- Form & Input --- */
+.form-group { margin-bottom: 15px; }
+label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 13px; }
+input, select {
+    width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid #eee; font-size: 14px; background: #fdfdfd;
+}
+.btn-predict {
+    width: 100%; padding: 14px; border: none; border-radius: 10px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    color: white; font-weight: 600; cursor: pointer; transition: 0.3s;
+}
+.btn-predict:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3); }
+
+/* Box informasi di bawah tombol */
+.input-tips {
+    margin-top: 40px; padding: 15px; background: #f8faff;
+    border-radius: 12px; border-left: 4px solid var(--purple);
+}
+.input-tips p {
+    font-size: small;
+}
+
+/* --- Tampilan Hasil Prediksi --- */
+.prediction-box {
+    background: linear-gradient(135deg, #f0f4ff, #e6f9ff);
+    padding: 30px; border-radius: 15px; text-align: center;
+}
+.prediction-box h1 { font-size: 55px; color: #111; margin: 5px 0; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+.info-item { background: #fcfcfc; border: 1px solid #f3f3f3; padding: 12px; border-radius: 10px; }
+
+/* --- Section Model (Ini yang tadi diperbaiki) --- */
+.model-grid {
+    display: grid; 
+    grid-template-columns: repeat(6, 1fr); /* Maksa 6 kolom berjejer */
+    gap: 15px;
+}
+
+.model-item {
+    display: flex; flex-direction: column; /* Icon di atas, teks di bawah */
+    align-items: center; justify-content: center; text-align: center;
+    padding: 20px 10px; background: white; border: 1px solid #f0f0f0;
+    border-radius: 15px; transition: 0.3s; min-height: 150px;
+}
+
+/* Lingkaran icon metrik */
+.item-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px; flex-shrink: 0;
+}
+.item-icon img { width: 22px; height: 22px; display: block; }
+
+/* Variasi warna metrik */
+.bg-purple { background: rgba(139, 92, 246, 0.08); }
+.bg-green { background: rgba(16, 185, 129, 0.08); }
+.bg-orange { background: rgba(245, 158, 11, 0.08); }
+.bg-indigo { background: rgba(99, 102, 241, 0.08); }
+.bg-amber { background: rgba(217, 119, 6, 0.08); }
+.bg-red { background: rgba(239, 68, 68, 0.08); }
+
+.text-green { color: var(--green); }
+.text-orange { color: var(--orange); }
+.text-indigo { color: var(--indigo); }
+.text-amber { color: var(--amber); }
+.text-red { color: var(--red); }
+
+.item-text span { display: block; font-size: 11px; color: #999; text-transform: uppercase; margin-bottom: 4px; }
+.item-text h3 { font-size: 16px; font-weight: 700; line-height: 1.2; }
+
+/* --- Workflow (Timeline) --- */
+.workflow-timeline { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 0; }
+.timeline-item { text-align: center; flex: 1; }
+.wf-icon {
+    width: 55px; height: 55px; border-radius: 50%; margin: 0 auto 15px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+}
+.wf-icon img { width: 26px; }
+
+/* Warna lingkaran icon workflow */
+.wf-icon.purple { background: #f5f3ff; }
+.wf-icon.green { background: #f0fdf4; }
+.wf-icon.orange { background: #fffbeb; }
+.wf-icon.blue { background: #eff6ff; }
+.wf-icon.indigo { background: #eef2ff; }
+
+.timeline-item h4 { font-size: 14px; margin-bottom: 4px; color: #333; }
+.timeline-item p { font-size: 11px; color: #777; padding: 0 10px; }
+/* Garis penghubung gradasi */
+.timeline-line { flex-grow: 1; height: 3px; background: linear-gradient(90deg, #7c3aed, #06b6d4); margin: 0 10px; position: relative; top: 25px; opacity: 0.4; }
+
+/* --- Tentang Sistem (Gambar Kiri) --- */
+.about { display: flex; align-items: center; gap: 40px; }
+.about-image { flex: 1; }
+.about-image img { width: 70%; max-width: 320px; }
+.about-text { flex: 2; }
+.about-header { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+.info-badge {
+    width: 24px; height: 24px; background: var(--blue); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-family: serif; font-size: 14px;
+}
+
+footer { text-align: center; padding: 30px; color: #999; font-size: 12px; }
+
+/* --- Responsive (Biar gak hancur di layar kecil) --- */
+@media (max-width: 1100px) {
+    .model-grid { grid-template-columns: repeat(3, 1fr); } /* Jadi 3 kolom di tablet */
+    .workflow-timeline { flex-wrap: wrap; gap: 20px; }
+    .timeline-line { display: none; }
+}
+
+@media (max-width: 800px) {
+    .main-content, .about { grid-template-columns: 1fr; flex-direction: column; }
+    .model-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-image { order: 2; text-align: center; } /* Gambar pindah ke bawah teks di HP */
+}
+
+/* Styling Pesan Error */
+.alert-error {
+    background-color: #fff1f0; /* Merah muda halus */
+    border: 1px solid #ffa39e;
+    border-left: 4px solid #f5222d; /* Garis merah tegas */
+    padding: 12px 15px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    animation: slideDown 0.3s ease-out;
+}
+
+.alert-icon {
+    font-size: 18px;
+}
+
+.alert-error p {
+    color: #cf1322;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-predict {
+    flex: 3; /* Tombol prediksi lebih lebar */
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-reset {
+    flex: 1; /* Tombol hapus lebih kecil */
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #f5f5f5;
+    color: #666;
+    text-decoration: none; /* Hilangin garis bawah link */
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-reset:hover {
+    background: #eeeeee;
+    color: #333;
+    border-color: #ccc;
+}
+
+/* Memberikan warna hitam default untuk select */
+select {
+    color: #333;
+}
+
+/* Memberikan warna abu-abu JIKA yang terpilih adalah placeholder */
+select.placeholder {
+    color: #9ca3af;
+}
+
+/* 👇 TAMBAHKAN KODE INI 👇 */
+/* Memastikan semua opsi di dalam dropdown tetap berwarna hitam */
+select option {
+    color: #333;
+}
+
+/* (Opsional) Memastikan opsi placeholder di dalam list tetap abu-abu */
+select option[value=""][disabled] {
+    color: #9ca3af;
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adobe Stock Royalty Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-top">
+                <img src="{{url_for('static', filename='img/logo2.png')}}" alt="logo" class="logo">
+                <div class="header-text">
+                    <h1>Adobe Stock Royalty Predictor</h1>
+                    <p>Prediksi nilai royalti aset menggunakan algoritma Random Forest Regressor.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Panel Input dan Hasil -->
+        <main class="main-content">
+            <!-- Panel Input -->
+            <section class="card input-card">
+            <div class="section-header">
+                <div class="header-icon-box orange"><img src="{{ url_for('static', filename='img/file-input.svg') }}"></div>
+                <div class="header-title">
+                    <h2>Input Metadata</h2>
+                    <p class="section-desc">Masukkan metadata prapublikasi berupa judul aset dan tipe aset untuk memprediksi estimasi nilai royalti.</p>
+                </div>
+            </div>
+            <!-- Menampilkan pesan error -->
+                {% if error_message %}
+                <div class="alert-error">
+                    <span class="alert-icon">⚠️</span>
+                    <p>{{ error_message }}</p>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="title">Judul Aset</label>
+                        <input type="text" id="title" name="title" maxlength="500" value="{{ title }}" placeholder="Contoh: Cute Cat Sleeping on Sofa">
+                    </div>
+                    <div class="form-group">
+                        <label for="asset_type">Tipe Aset</label>      
+                        <select id="asset_type" name="asset_type" class="{% if not asset_type %}placeholder{% endif %}">
+                            <!-- Placeholder: disabled (tidak bisa dipilih lagi), hidden (tidak muncul di daftar bawah) -->
+                            <option value="" disabled {% if not asset_type %}selected{% endif %} hidden>Pilih Tipe Aset</option>
+                            
+                            <option value="photos" {% if asset_type=="photos" %}selected{% endif %}>Photo</option>
+                            <option value="vectors" {% if asset_type=="vectors" %}selected{% endif %}>Vector</option>
+                            <option value="illustrations" {% if asset_type=="illustrations" %}selected{% endif %}>Illustration</option>
+                            <option value="videos" {% if asset_type=="videos" %}selected{% endif %}>Video</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button type="submit" class="btn-predict">Prediksi Nilai Royalti</button>
+                        
+                        <!-- Tombol Hapus: Mengarahkan ulang ke root '/' untuk membersihkan semua -->
+                        <a href="{{ url_for('home') }}" class="btn-reset">Hapus</a>
+                    </div>
+                </form>
+                <div class="input-tips">
+                    <h3>💡 Informasi</h3>
+                    <p>Prediksi dilakukan berdasarkan metadata prapublikasi (judul aset dan tipe aset) serta fitur hasil ekstraksi yang digunakan pada proses pelatihan model.</p>
+                </div>
+            </section>
+
+            <!-- Panel Hasil -->
+            <section class="card result-card">
+                <div class="section-header">
+                    <div class="header-icon-box blue"><img src="{{ url_for('static', filename='img/result.svg') }}"></div>
+                    <div class="header-title">
+                        <h2>Hasil Prediksi</h2>
+                    </div>
+                </div>
+                {% if prediction is not none %}
+                <div class="prediction-box">
+                    <span class="currency" style="color: rgb(15, 15, 151);">USD</span>
+                    <h1>{{ prediction }}</h1>
+                    <p class="prediction-text">Estimasi Nilai Royalti Per Lisensi</p>
+                </div>
+                <div class="prediction-info">
+                    <h3 style="margin-top: 10px;">Detail Fitur</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <small>Judul Aset</small>
+                            <h4>{{ title if title else "-" }}</h4>
+                        </div>
+                        <div class="info-item">
+                            <small>Tipe Aset</small>
+                            <h4>
+
+                                {% if asset_type == "photos" %}
+                                    Photo
+                                {% elif asset_type == "vectors" %}
+                                    Vector
+                                {% elif asset_type == "illustrations" %}
+                                    Illustration
+                                {% elif asset_type == "videos" %}
+                                    Video
+                                {% else %}
+                                    {{ asset_type }}
+                                {% endif %}
+
+                            </h4>
+                        </div>
+                        <div class="info-item">
+                            <small>Jumlah Karakter</small>
+                            <h4>{{ title_length }}</h4>
+                        </div>
+                        <div class="info-item">
+                            <small>Jumlah Kata</small>
+                            <h4>{{ word_count }}</h4>
+                        </div>
+                        <div class="info-item full-width">
+                            <small>Jumlah Kata Unik</small>
+                            <h4>{{ unique_word_count }}</h4>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="prediction-box">
+                        <img src="{{ url_for('static', filename='img/file-search.svg') }}" alt="" style="width: 80px; opacity: 0.3; margin-bottom: 15px;">
+                        <h3>Belum Ada Prediksi</h3>
+                        <p>Masukkan metadata pada panel kiri untuk melakukan prediksi.</p>
+                        <p style="margin-top: 15px; font-size: smaller;">Hasil prediksi akan ditampilkan pada panel ini.</p>
+                    </div>
+
+                </div>
+                {% endif %}
+            </section>
+        </main>
+
+        <!-- Model Section -->
+        <section class="card model-section">
+            <div class="section-header">
+                <div class="header-icon-box purple"><img src="{{ url_for('static', filename='img/cpu.svg') }}"></div>
+                <div class="header-title">
+                    <h2>Model Machine Learning</h2>
+                    <p class="section-desc">Informasi model dan performa yang digunakan pada sistem prediksi nilai royalti.</p>
+                </div>
+    
+            </div>
+            <div class="model-grid">
+                <div class="model-item border-purple">
+                    <div class="item-icon bg-purple"><img src="{{ url_for('static', filename='img/brain-circuit.svg') }}"></div>
+                    <div class="item-text">
+                        <span>Model</span>
+                        <h3>Random Forest Regressor</h3>
+                    </div>
+                </div>
+                <div class="model-item border-green">
+                    <div class="item-icon bg-green"><img src="{{ url_for('static', filename='img/database.svg') }}"></div>
+                    <div class="item-text">
+                        <span>Dataset</span>
+                        <h3 class="text-green">2.235</h3>
+                    </div>
+                </div>
+                <div class="model-item border-orange">
+                    <div class="item-icon bg-orange"><img src="{{ url_for('static', filename='img/blocks.svg') }}"></div>
+                    <div class="item-text">
+                        <span>Jumlah Fitur</span>
+                        <h3 class="text-orange">5</h3>
+                    </div>
+                </div>
+                <div class="model-item border-indigo">
+                    <div class="item-icon bg-indigo"><img src="{{ url_for('static', filename='img/chart-no-axes-combined.svg') }}"></div>
+                    <div class="item-text">
+                        <span>R² (R-Square)</span>
+                        <h3 class="text-indigo">0.785</h3>
+                    </div>
+                </div>
+                <div class="model-item border-amber">
+                    <div class="item-icon bg-amber"><img src="{{ url_for('static', filename='img/activity.svg') }}"></div>
+                    <div class="item-text">
+                        <span>MAE</span>
+                        <h3 class="text-amber">0.553</h3>
+                    </div>
+                </div>
+                <div class="model-item border-red">
+                    <div class="item-icon bg-red"><img src="{{ url_for('static', filename='img/gauge.svg') }}"></div>
+                    <div class="item-text">
+                        <span>RMSE</span>
+                        <h3 class="text-red">0.987</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow Section -->
+        <section class="card workflow">
+            <div class="section-header">
+                <div class="header-icon-box orange"><img src="{{ url_for('static', filename='img/settings.svg') }}"></div>
+                <div class="header-title">
+                    <h2>Cara Kerja Sistem</h2>
+                    <p class="section-desc">Alur proses prediksi nilai royalti dalam sistem ini.</p>
+                </div>
+            </div>
+            <div class="workflow-timeline">
+                <div class="timeline-item">
+                    <div class="wf-icon purple"><img src="{{ url_for('static', filename='img/file-text.svg') }}"></div>
+                    <h4>1. Input Metadata</h4>
+                    <p>Masukkan judul aset dan tipe aset.</p>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="wf-icon green"><img src="{{ url_for('static', filename='img/cog.svg') }}"></div>
+                    <h4>2. Feature Engineering</h4>
+                    <p>Ekstraksi fitur judul: jumlah karakter, jumlah kata, dan jumlah kata unik.</p>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="wf-icon orange"><img src="{{ url_for('static', filename='img/brain.svg') }}"></div>
+                    <h4>3. Transformasi Fitur</h4>
+                    <p>TF-IDF pada judul dan One-Hot Encoding pada tipe.</p>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="wf-icon blue"><img src="{{ url_for('static', filename='img/tree-pine.svg') }}"></div>
+                    <h4>4. Random Forest</h4>
+                    <p>Model memprediksi nilai royalti per lisensi.</p>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="wf-icon indigo"><img src="{{ url_for('static', filename='img/circle-dollar-sign.svg') }}"></div>
+                    <h4>5. Estimasi Royalti</h4>
+                    <p>Menampilkan estimasi dalam satuan USD.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tentang Sistem -->
+        <section class="card about">
+            <div class="about-image">
+                <img src="{{ url_for('static', filename='img/Data extraction-pana.svg') }}" alt="About Illustration">
+            </div>
+            <div class="about-text">
+                <div class="about-header">
+                    <div class="info-badge">i</div>
+                    <h2>Tentang Sistem</h2>
+                </div>
+                <p>Sistem ini merupakan implementasi model <b>Random Forest Regressor</b> yang dikembangkan pada penelitian ini untuk memprediksi estimasi nilai royalti aset Adobe Stock berdasarkan metadata prapublikasi. Metadata yang digunakan meliputi judul aset dan tipe aset, kemudian diproses melalui tahap feature engineering, transformasi TF-IDF dan One-Hot Encoding sebelum menghasilkan estimasi nilai royalti.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 Adobe Stock Royalty Predictor | Sistem Prediksi Nilai Royalti Berbasis Machine Learning</p>
+        </footer>
+    </div>
+
+    <!-- Warna hitam di input aset ketika aset udah dipilih -->
+    <script>
+        document.getElementById('asset_type').addEventListener('change', function() {
+            if (this.value !== "") {
+                this.classList.remove('placeholder'); // Hapus warna abu-abu saat opsi valid dipilih
+            }
+        });
+    </script>
+</body>
+</html>
+
